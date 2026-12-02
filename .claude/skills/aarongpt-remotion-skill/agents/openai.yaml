@@ -1,0 +1,4 @@
+interface:
+  display_name: "AaronGPT Remotion Skill"
+  short_description: "Remotion 整片剪辑、动态字幕、Motion Graphics 与有力度的音效"
+  default_prompt: "用 $aarongpt-remotion-skill 完整剪辑我本次提供的视频，自由设计符合本片的字幕、Motion Graphics 与动画，让颜色各有用途、字幕有主次、图形配合剧情，并检查实际画面，做好转场和有力度的音效；只有我明确指定参考片时才分析参考片。"
