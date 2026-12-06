@@ -78,6 +78,11 @@ header::before{content:"";position:absolute;inset:0 -16px;z-index:-1;background:
 .pl iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .pl h3{color:#fff;font-size:16px;margin:14px 0 10px;text-align:center}
 .pl .row{display:flex;justify-content:center}
+.pl .box{max-height:100%;overflow-y:auto}
+.pl .steps{margin:14px 0 0;background:#2a2660;border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:12px 14px;color:#fff}
+.pl .steps b{display:block;font-size:13px;letter-spacing:.04em;color:#c7d2fe;margin-bottom:6px}
+.pl .steps pre{margin:0;white-space:pre-wrap;word-break:break-word;font:500 14px/1.55 'Plus Jakarta Sans','Noto Sans SC',sans-serif}
+.pl .steps a{color:#a5b4fc}
 .pl .x{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;border:0;background:rgba(255,255,255,.16);color:#fff;width:46px;height:46px;border-radius:50%;font-size:22px;display:grid;place-items:center}
 
 nav.tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(448px,calc(100% - 24px));display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:6px 6px 8px;z-index:30}
@@ -124,6 +129,7 @@ nav.tabbar .qr span{color:var(--ink)}
     <div class="fr" id="fr"></div>
     <h3 id="plt"></h3>
     <div class="row"><a class="cta" id="ply" target="_blank" rel="noopener"></a></div>
+    <div class="steps" id="pls" hidden><b id="plsh"></b><pre id="plsb"></pre></div>
   </div>
 </div>
 <script>
@@ -133,14 +139,14 @@ nav.tabbar .qr span{color:var(--ink)}
       videos:'videos',shows:'shows & parties',years:'years online',search:'Search a song…',
       all:'All',show:'Shows & parties',tut:'Tutorials',latest:'Newest',
       count:function(n){return n+' videos';},more:'Show more',empty:'No video found. Try another word.',
-      open:'Open in YouTube',
+      open:'Open in YouTube',steps:'STEP SHEET',
       note:'All videos are on our <a href="https://www.youtube.com/@pooikuan2749" target="_blank" rel="noopener">YouTube channel</a>.',
       navHome:'Home',navClasses:'Classes',navQR:'My QR',navCart:'Cart',navMe:'Me',soon:'Coming soon'},
     zh:{title:'学员园地',lead:'在家也能练。老师教过的每一支舞，都配有音乐。',
       videos:'个视频',shows:'表演与派对',years:'年在线',search:'搜索歌名…',
       all:'全部',show:'表演与派对',tut:'教学',latest:'最新',
       count:function(n){return '共 '+n+' 个视频';},more:'显示更多',empty:'找不到视频，换个字试试。',
-      open:'在 YouTube 打开',
+      open:'在 YouTube 打开',steps:'舞步说明',
       note:'所有视频都在我们的 <a href="https://www.youtube.com/@pooikuan2749" target="_blank" rel="noopener">YouTube 频道</a>。',
       navHome:'首页',navClasses:'课程',navQR:'我的 QR',navCart:'购物车',navMe:'我的',soon:'即将推出'}
   };
@@ -195,6 +201,22 @@ nav.tabbar .qr span{color:var(--ink)}
     document.getElementById('plt').textContent=v[1];
     var a=document.getElementById('ply'); a.href='https://www.youtube.com/watch?v='+v[0]; a.textContent=T[st.lang].open;
     pl.hidden=false; document.body.style.overflow='hidden';
+    steps(v[0]);
+  }
+  var SK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91aHZnbGdmZWtkaWVqbmpxeGJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyODM4NzEsImV4cCI6MjEwODg1OTg3MX0.reiTSKw9DkvY_RWAaUmoae-RBruF8_wW7oz64LPgm6Q', cache={};
+  function showSteps(id,r){
+    var box=document.getElementById('pls'); if(pl.hidden||pl.dataset.v!==id) return;
+    if(!r){ box.hidden=true; return; }
+    document.getElementById('plsh').textContent=T[st.lang].steps;
+    var pre=document.getElementById('plsb'); pre.innerHTML='';
+    r.notes.split(/(https?:\/\/\S+)/).forEach(function(x){ if(/^https?:\/\//.test(x)){ var a=el('a','',x); a.href=x; a.target='_blank'; a.rel='noopener'; pre.appendChild(a);} else pre.appendChild(document.createTextNode(x)); });
+    box.hidden=false;
+  }
+  function steps(id){
+    pl.dataset.v=id; document.getElementById('pls').hidden=true;
+    if(id in cache) return showSteps(id,cache[id]);
+    fetch('https://ouhvglgfekdiejnjqxbc.supabase.co/rest/v1/rpc/public_step_sheet',{method:'POST',headers:{apikey:SK,Authorization:'Bearer '+SK,'Content-Type':'application/json'},body:JSON.stringify({yt:id})})
+      .then(function(r){return r.ok?r.json():[];}).then(function(d){ cache[id]=d&&d[0]||null; showSteps(id,cache[id]); }).catch(function(){});
   }
   function close(){ pl.hidden=true; document.getElementById('fr').innerHTML=''; document.body.style.overflow=''; }
   document.getElementById('plx').onclick=close;
