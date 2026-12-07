@@ -73,6 +73,8 @@ nav.tabbar .qr span{color:var(--ink)}
 .tc .ar{font-size:12.5px;color:var(--muted);line-height:1.35}
 .tc .sk{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
 .tc .sk span{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;background:rgba(166,60,240,.1);color:#7A2DB8}
+.tw{display:flex;flex-direction:column;overflow:hidden}.tw .tc{flex:1}
+.dz{margin:0 11px 12px;align-self:flex-start;font-size:12.5px;font-weight:800;text-decoration:none;color:#fff;background:var(--cta);border-radius:999px;padding:5px 11px}
 .empty{padding:24px;text-align:center;color:var(--muted);font-weight:600}
 </style>
 </head>
@@ -106,10 +108,10 @@ nav.tabbar .qr span{color:var(--ink)}
 (function(){
   var T={
     en:{title:'Our Teachers',lead:'Kickick Line Dance since 2004. Find a teacher near you.',all:'All',since:'Since',founder:'Founder',
-      note:'Tap a teacher to see the full profile card.',navHome:'Home',navClasses:'Classes',navQR:'My QR',navCart:'Cart',navMe:'Me',soon:'Coming soon',none:'No teacher in this area yet.',
+      note:'Tap a teacher to see the full profile card.',dz:function(n){return '▶ '+n+(n>1?' dances':' dance');},navHome:'Home',navClasses:'Classes',navQR:'My QR',navCart:'Cart',navMe:'Me',soon:'Coming soon',none:'No teacher in this area yet.',
       ld:'Line dance',sd:'Square dance',fd:'Folk dance',kp:'KPOP fitness',cd:'Modern China dance'},
     zh:{title:'我们的老师',lead:'Kickick Line Dance 自 2004 年起。找离你最近的老师。',all:'全部',since:'执教自',founder:'创办人',
-      note:'点老师可看完整介绍卡。',navHome:'首页',navClasses:'课程',navQR:'我的 QR',navCart:'购物车',navMe:'我的',soon:'即将推出',none:'这个地区暂时没有老师。',
+      note:'点老师可看完整介绍卡。',dz:function(n){return '▶ '+n+' 支舞';},navHome:'首页',navClasses:'课程',navQR:'我的 QR',navCart:'购物车',navMe:'我的',soon:'即将推出',none:'这个地区暂时没有老师。',
       ld:'排舞',sd:'广场舞',fd:'土风舞',kp:'KPOP 健身舞',cd:'中国现代舞'}
   };
   var AREAS=[['all'],['cheras','Cheras','蕉赖'],['kl','KL · OUG · Ampang','吉隆坡 · OUG · 安邦'],['puchong','Puchong','蒲种'],['serdang','Serdang · Seri Kembangan','沙登 · Seri Kembangan'],['balakong','Balakong · Sg Long','万宜 · Sg Long'],['kajang','Kajang · Semenyih','加影 · 士毛月']];
@@ -135,6 +137,7 @@ nav.tabbar .qr span{color:var(--ink)}
     {img:'tc-mei-yan.jpg',y:2013,a:['serdang','kl'],sk:['ld','sd','cd'],en:['Mei Yan','Serdang · Taman University Indah · OUG'],zh:['美燕','沙登 · Taman University Indah · OUG']},
     {img:'tc-teresa-lim.jpg',y:2024,a:['cheras'],sk:['ld'],en:['Teresa Lim','Cheras'],zh:['Teresa Lim','蕉赖']}
   ];
+  var CNT={};
   var st={lang:'en',area:'all'};
   try{ if(localStorage.getItem('kld_lang')==='zh') st.lang='zh'; }catch(e){}
   function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
@@ -152,13 +155,15 @@ nav.tabbar .qr span{color:var(--ink)}
     var list=P.filter(function(p){ return st.area==='all'||p.a.indexOf(st.area)>=0; });
     if(!list.length){ g.appendChild(el('div','empty',t.none)); }
     list.forEach(function(p){
-      var d=p[st.lang], c=el('a','tc glass'); c.href=p.img; c.target='_blank'; c.rel='noopener';
+      var w=el('div','tw glass'), d=p[st.lang], c=el('a','tc'); c.href=p.img; c.target='_blank'; c.rel='noopener';
       var ph=el('span','ph'), im=el('img'); im.src=p.img; im.alt=d[0]; im.loading='lazy'; if(/^tc-/.test(p.img)) im.className='card'; ph.appendChild(im);
       if(p.f) ph.appendChild(el('span','since founder',t.founder+' · '+p.y));
       else if(p.y) ph.appendChild(el('span','since',t.since+' '+p.y));
       var b=el('span','body'); b.appendChild(el('span','nm',d[0])); b.appendChild(el('span','ar',d[1]));
       var sk=el('span','sk'); p.sk.forEach(function(k){ sk.appendChild(el('span',null,t[k])); }); b.appendChild(sk);
-      c.appendChild(ph); c.appendChild(b); g.appendChild(c);
+      c.appendChild(ph); c.appendChild(b); w.appendChild(c);
+      var q=p.en[0], n=CNT[q]; if(n){ var z=el('a','dz',t.dz(n)); z.href='corner.html?t='+encodeURIComponent(q); w.appendChild(z); }
+      g.appendChild(w);
     });
     try{ localStorage.setItem('kld_lang',st.lang); }catch(e){}
   }
@@ -166,6 +171,8 @@ nav.tabbar .qr span{color:var(--ink)}
   document.querySelectorAll('[data-soon]').forEach(function(b){ b.addEventListener('click',soon); });
   document.querySelectorAll('[data-lang]').forEach(function(b){ b.addEventListener('click',function(){ st.lang=b.dataset.lang; render(); }); });
   render();
+  var NAMES=P.map(function(p){return p.en[0];});
+  fetch('https://ouhvglgfekdiejnjqxbc.supabase.co/rest/v1/rpc/public_teacher_videos',{method:'POST',headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91aHZnbGdmZWtkaWVqbmpxeGJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyODM4NzEsImV4cCI6MjEwODg1OTg3MX0.reiTSKw9DkvY_RWAaUmoae-RBruF8_wW7oz64LPgm6Q',Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91aHZnbGdmZWtkaWVqbmpxeGJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMyODM4NzEsImV4cCI6MjEwODg1OTg3MX0.reiTSKw9DkvY_RWAaUmoae-RBruF8_wW7oz64LPgm6Q','Content-Type':'application/json'},body:JSON.stringify({names:NAMES})}).then(function(r){return r.ok?r.json():[];}).then(function(d){ (d||[]).forEach(function(r){ CNT[r.name]=(CNT[r.name]||0)+1; }); render(); }).catch(function(){});
 })();
 </script>
 </body>
