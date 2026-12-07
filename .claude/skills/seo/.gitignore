@@ -1,0 +1,5 @@
+# Local runtime, rebuilt by: .claude/skills/seo/scripts/claude-seo setup
+.venv/
+.venv.next-*/
+ms-playwright/
+runtime-state.json
